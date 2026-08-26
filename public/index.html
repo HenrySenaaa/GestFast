@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GestFast - Sistema de Gestão de Estoque</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-left">
+      <div class="logo-box">
+        <span class="logo-title">GEST FAST #</span>
+        <span class="logo-subtitle">Padaria Nova York</span>
+      </div>
+      <button class="nav-icon-btn" id="btn-home" title="Início">🏠</button>
+    </div>
+
+    <div class="search-container">
+      <div class="search-input-wrapper">
+        <input type="text" id="global-search" placeholder="Verificar estoque, buscar produto ou código..." autocomplete="off">
+        <button id="search-clear-btn" class="clear-btn" style="display: none;">&times;</button>
+      </div>
+      <div id="search-results-dropdown" class="search-dropdown" style="display: none;">
+        <div class="search-dropdown-header">Resultados da busca:</div>
+        <div id="search-results-list" class="search-dropdown-list"></div>
+      </div>
+    </div>
+
+    <div class="user-profile-header">
+      <div class="user-avatar">F</div>
+      <div class="user-info">
+        <span class="user-name">Francisco</span>
+        <span class="user-role">Proprietário (Admin)</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">PRINCIPAL</div>
+        <a href="#dashboard" class="nav-item active">📊 Início / Dashboard</a>
+        <a href="#estoque" class="nav-item">📦 Verificar Estoque</a>
+        <a href="#requisicoes" class="nav-item">📝 Requisições</a>
+        <a href="#vendas" class="nav-item">🛒 Vendas (Caixa)</a>
+        <a href="#financeiro" class="nav-item">💰 Financeiro</a>
+        <a href="#relatorios" class="nav-item">📈 Relatórios</a>
+        <div class="nav-section-title">SISTEMA</div>
+        <a href="#configuracoes" class="nav-item">⚙️ Configuração</a>
+        <a href="#ajuda" class="nav-item">❓ Ajuda & Suporte</a>
+      </nav>
+      <div class="sidebar-footer">GestFast v1.2 • MVP</div>
+    </aside>
+
+    <main class="main-content">
+      <section class="dashboard-header-bar">
+        <div>
+          <h1 class="page-title">Visão Geral do Estabelecimento</h1>
+          <p class="page-subtitle">Acompanhamento ágil de estoque, alertas críticos e requisições</p>
+        </div>
+        <div class="quick-stats-bar">
+          <div class="stat-pill red"><span id="stat-alertas-count">0</span> Alertas Críticos</div>
+          <div class="stat-pill blue"><span id="stat-requisicoes-count">0</span> Requisições Abertas</div>
+          <div class="stat-pill green"><span id="stat-total-produtos">0</span> Itens no Catálogo</div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <!-- 1. Alertas Críticos -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h2>⚠️ Alertas de Estoque Crítico</h2>
+            <span class="badge-urgent">Necessita Solicitar!</span>
+          </div>
+          <div class="card-body">
+            <div id="lista-alertas-criticos" class="alert-list"></div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-secondary btn-sm" id="btn-atualizar-alertas">🔄 Atualizar</button>
+            <button class="btn btn-primary btn-sm" id="btn-solicitar-todos">📝 Solicitar Reposição</button>
+          </div>
+        </div>
+
+        <!-- 2. Requisições & Compras -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h2>📦 Requisições & Compras</h2>
+            <button class="btn btn-primary btn-sm" id="btn-nova-requisicao-modal">+ Nova Requisição</button>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead>
+                <tr><th>Item</th><th>Qtd.</th><th>Fornecedor</th><th>Status</th></tr>
+              </thead>
+              <tbody id="tabela-compras-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Gráfico de Proporção de Estoque -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h2>📊 Distribuição de Estoque</h2>
+            <span class="badge-info">Por Categoria</span>
+          </div>
+          <div class="card-body chart-card-body">
+            <canvas id="stockDistributionChart" width="200" height="200"></canvas>
+            <div class="chart-legend" id="chart-legend-container"></div>
+          </div>
+        </div>
+
+        <!-- 4. Ações Rápidas & Sugestões -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h2>💡 Ações Rápidas & Sugestões</h2>
+          </div>
+          <div class="card-body">
+            <div class="quick-actions-list">
+              <button class="quick-action-btn" id="action-fornecedor">📞 Contato Fornecedor</button>
+              <button class="quick-action-btn highlight" id="action-comprar-pao">🥖 Comprar Pão de Queijo</button>
+              <button class="quick-action-btn" id="action-conferir">📋 Conferir Estoque Físico</button>
+              <button class="quick-action-btn" id="action-venda">🛒 Nova Venda (Balcão)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Requisição Rápida -->
+  <div id="modal-requisicao" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Nova Requisição de Fornecedor</h3>
+        <button class="modal-close" id="btn-modal-close">&times;</button>
+      </div>
+      <form id="form-nova-requisicao">
+        <div class="form-group">
+          <label for="req-produto">Produto *</label>
+          <select id="req-produto" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="req-quantidade">Quantidade *</label>
+            <input type="number" id="req-quantidade" min="1" value="20" required>
+          </div>
+          <div class="form-group">
+            <label for="req-unidade">Unidade</label>
+            <input type="text" id="req-unidade" value="Pacote" readonly>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="req-fornecedor">Fornecedor</label>
+          <input type="text" id="req-fornecedor" value="Empresa Pão de Açúcar Dist." required>
+        </div>
+        <div class="form-group">
+          <label for="req-valor-unitario">Valor Unitário Estimado (R$)</label>
+          <input type="number" id="req-valor-unitario" step="0.01" value="12.50" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancelar-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Requisição</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>
